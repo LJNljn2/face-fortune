@@ -1,0 +1,52 @@
+# Ralph Progress - face-fortune
+# Branch: ralph/face-fortune
+# Started: 2026-05-03
+
+## Codebase Patterns
+- Project is at /face-fortune (subdirectory of repo root)
+- Use state-based page navigation (useState with page key mapping), not react-router
+- Tailwind CSS 3+ with PostCSS configured
+- Vite dev server on port 5173
+- Quality checks: `npm run build` + `npm run lint` (no TypeScript, ESLint is the typecheck)
+- Always cd to repo root for git operations (`/home/newuser/my-project`), then add `face-fortune/`
+
+## Status: In Progress
+
+## 2026-05-03 - US-001
+- Created Vite React project scaffold in /face-fortune
+- Configured Tailwind CSS 3+ with postcss and autoprefixer
+- Created directory structure: src/pages/, src/components/, src/lib/, src/data/
+- Created placeholder pages: Landing, Capture, Analyzing, Result with state-based navigation
+- Removed default Vite template assets (react.svg, vite.svg, App.css)
+- Files changed: tailwind.config.js, src/index.css, src/App.jsx, src/pages/*.jsx (4 files), src/main.jsx
+- **Learnings for future iterations:**
+  - ESLint serves as "typecheck" for this JS project — `npm run lint` must pass
+  - Dev working directory is face-fortune/, git operations need repo root
+  - Using state-based routing for now; react-router-dom will be added in US-002
+---
+
+## 2026-05-03 - US-002
+- Installed all required project dependencies
+- Added: @mediapipe/tasks-vision, framer-motion, recharts, html2canvas, react-router-dom
+- Files changed: face-fortune/package.json, face-fortune/package-lock.json
+- Build and lint pass after installation
+- **Learnings for future iterations:**
+  - Dependencies installed cleanly with no conflicts
+  - recharts pulls in redux toolkit as a transitive dependency — that's normal
+---
+
+## 2026-05-03 - US-003
+- Created fortune text data library with all 9 face features
+- Each feature has 3 messages per gradient level (high/medium/low) = 27 messages per feature, 243 total
+- Each message includes classical term + modern explanation + 5-dimension scores
+- Created sensitiveWords.js with ~50 blocked negative terms + filter utility functions
+- Created zodiacFortune.js with all 12 zodiac signs, each with fortune, tip, and dimension scores
+- Exported helper functions: getRandomMessage, getFeatureKeys, getFeatureMeta, getZodiacFortune, filterMessages
+- Files changed: face-fortune/src/data/fortuneMessages.js, face-fortune/src/data/sensitiveWords.js, face-fortune/src/data/zodiacFortune.js
+- Build and lint pass
+- **Learnings for future iterations:**
+  - fortuneMessages.js is the core data file — US-008 (fortune engine) will import from it
+  - sensitiveWords filtering should be applied in US-008's selectFortune function
+  - Feature keys are: forehead, browGap, browShape, eyeArea, nose, temple, chin, mouthShape, faceShape
+  - zodiacFortune scores can be blended with face feature scores in the final report
+---
