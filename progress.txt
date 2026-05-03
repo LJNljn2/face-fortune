@@ -11,6 +11,8 @@
 - Always cd to repo root for git operations (`/home/newuser/my-project`), then add `face-fortune/`
 - MediaPipe uses tasks-vision FaceLandmarker (not legacy FaceMesh). Model loads from CDN.
 - detectFace() returns `{ success, landmarks, error }` — landmarks are plain `{x,y,z}` arrays (one per face)
+- fortuneEngine.js exports `calculateUpperFeatures(landmarks)` → `{ forehead, browGap, browShape, eyeArea }` each with `{ value, gradient, raw }`
+- Value is normalized 0–1, gradient is 'high'/'medium'/'low' (>=0.6 / >=0.33 / <0.33)
 
 ## Status: In Progress
 
@@ -77,4 +79,22 @@
   - Model loads from CDN by default; can switch to local if needed
   - detectFace returns landmarks as plain {x,y,z} objects compatible with faceGeometry.js helpers
   - numFaces set to 2 for multi-face detection; single-face expected for fortune analysis
+---
+
+## 2026-05-03 - US-006
+- Created fortune calculation engine with 4 upper-face features
+- Implemented forehead (天庭): forehead height / face height ratio, normalized [0.25, 0.55]
+- Implemented brow gap (印堂): inner brow distance / face width, normalized [0.15, 0.35]
+- Implemented brow shape (兄弟宫): brow length/eye width + brow arch angle, weighted 60/40
+- Implemented eye area (田宅宫): eye aspect ratio (height/width), normalized [0.15, 0.35]
+- All features return { value (0-1), gradient (high/medium/low), raw }
+- Uses MediaPipe 478-landmark indices with named constants (LM object)
+- Files changed: face-fortune/src/lib/fortuneEngine.js
+- **Learnings for future iterations:**
+  - MediaPipe landmark coordinate system: y increases downward, so use absolute distance (faceGeometry handles this)
+  - Gradient threshold: >=0.6 high, >=0.33 medium, <0.33 low (same for all features)
+  - normalize() ranges were empirically tuned — may need adjustment with real face data
+  - eyeArea uses EAR (height/width) not width/height — more open eyes = higher fortune
+  - browShape combines two signals: length ratio (60% weight) and arch angle (40% weight)
+  - US-007 will add calculateLowerFeatures() to the same file, then US-008 adds selectFortune()
 ---
