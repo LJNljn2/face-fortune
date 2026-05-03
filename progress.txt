@@ -270,3 +270,35 @@
   - Result uses useMemo for the fortune calculation since landmarks don't change after navigation
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
 ---
+
+## 2026-05-03 - US-018
+- Created ParticlesBg.jsx with canvas-based animated particle background
+- 60 gold (#e6c200) particles with random drift and connecting lines between nearby particles
+- Redesigned Landing.jsx with full layout: title, subtitle, 3-step flow cards, pulsing CTA button, disclaimer
+- ParticlesBg uses fixed positioning + z-0 behind the content layer (z-10)
+- CTA button has pulse animation, shadow glow, and hover scale effect
+- Files changed: face-fortune/src/components/ParticlesBg.jsx, face-fortune/src/pages/Landing.jsx
+- **Learnings for future iterations:**
+  - ParticlesBg follows same canvas + requestAnimationFrame pattern as FaceGuide.jsx
+  - Component uses pointer-events-none so it doesn't block button clicks
+  - Resize listener updates canvas dimensions for responsive behavior
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
+
+## 2026-05-03 - US-019
+- Created full Analyzing page with canvas-based scanning face animation
+- Animation features: rotating outer ring, face outline with features (eyes, brows, nose, mouth), sweeping scan beam, pulsing corner brackets, animated feature dots
+- Rotating tip text cycles through 8 analysis messages every 2.2s
+- Indeterminate progress bar with CSS keyframe animation (shuttle effect)
+- Moved face detection from Capture.jsx to Analyzing.jsx — Capture now just navigates to 'analyzing' with capturedImage
+- Analyzing.jsx loads MediaPipe model on mount, runs detectFace, then navigates to 'result' with landmarks
+- Error handling preserved: no face / multiple faces → error UI with "重新拍摄" button
+- Capture.jsx simplified: removed MediaPipe imports, model loading, detection logic, and LoadingOverlay dependency
+- Files changed: face-fortune/src/pages/Analyzing.jsx, face-fortune/src/pages/Capture.jsx
+- **Learnings for future iterations:**
+  - Analyzing page owns the detectFace call — Capture is purely camera/photo UI
+  - Model loading happens in Analyzing now (not Capture) — user sees the scanning animation during model load + detection
+  - analyzingRef prevents concurrent detection calls (same pattern as old Capture.jsx)
+  - Canvas animation uses same requestAnimationFrame pattern as FaceGuide.jsx and ParticlesBg.jsx
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
