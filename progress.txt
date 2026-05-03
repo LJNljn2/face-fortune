@@ -207,3 +207,19 @@
   - Result page receives { capturedImage, landmarks } as props — US-017 will wire these into the fortune engine
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
 ---
+
+## 2026-05-03 - US-014
+- Created PhotoAnnotator.jsx component with canvas-based face region annotations
+- Draws 7 colored regions on captured photo: forehead (gold), brows (green), left/right eyes (blue), nose (orange), mouth (pink), chin (purple)
+- Each region defined as a polygon path through MediaPipe landmark indices
+- Semi-transparent fills (30% opacity) with solid colored strokes and landmark dots
+- Legend below canvas shows color mapping for each region
+- Forehead region estimated using brow/temple landmarks since MediaPipe doesn't have hairline points
+- Files changed: face-fortune/src/components/PhotoAnnotator.jsx
+- **Learnings for future iterations:**
+  - PhotoAnnotator takes `imageSrc` (data URL) and `landmarks` (478-point array) as props
+  - Canvas dimensions auto-match the source image naturalWidth/naturalHeight
+  - Region polygons use landmark indices already defined in fortuneEngine.js's LM object where possible
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+  - US-017 (Result page) will wire PhotoAnnotator into the result layout
+---
