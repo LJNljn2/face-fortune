@@ -8,7 +8,8 @@
  */
 
 import { distance, ratio, angle, normalize } from './faceGeometry.js';
-import { getRandomMessage, getFeatureKeys, getFeatureMeta, filterMessages } from '../data/fortuneMessages.js';
+import { getRandomMessage, getFeatureKeys, getFeatureMeta } from '../data/fortuneMessages.js';
+import { filterMessages } from '../data/sensitiveWords.js';
 
 // ── Landmark index constants ──────────────────────────────────────────
 const LM = {

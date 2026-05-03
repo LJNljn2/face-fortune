@@ -254,3 +254,19 @@
   - US-017 will wire FortuneReport into Result.jsx alongside PhotoAnnotator and RadarChart
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
 ---
+
+## 2026-05-03 - US-017
+- Wired all analysis components into Result.jsx
+- Result page receives `capturedImage` and `landmarks` from route state (set by Capture.jsx)
+- Calls `calculateUpperFeatures` + `calculateLowerFeatures` then `selectFortune` to generate the report
+- Layout: PhotoAnnotator (top) → RadarChart (middle) → FortuneReport (bottom) → back button
+- Uses `useMemo` to avoid recalculating features on re-renders
+- Fallback UI shown when no data (redirects to capture)
+- Fixed pre-existing bug: `filterMessages` import was from `fortuneMessages.js` but is exported from `sensitiveWords.js`
+- Files changed: face-fortune/src/pages/Result.jsx, face-fortune/src/lib/fortuneEngine.js
+- **Learnings for future iterations:**
+  - Result page is a "dumb" composition component — all computation is via fortuneEngine
+  - The `filterMessages` import fix in fortuneEngine.js was a pre-existing bug from US-008 that the build caught
+  - Result uses useMemo for the fortune calculation since landmarks don't change after navigation
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
