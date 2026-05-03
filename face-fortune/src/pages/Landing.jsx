@@ -15,11 +15,11 @@ export default function Landing({ onNavigate }) {
         <h1 className="text-4xl sm:text-5xl font-bold mb-3 text-yellow-400 text-center">
           AI 面相大师
         </h1>
-        <p className="text-gray-300 text-lg mb-10 text-center">
+        <p className="text-gray-300 text-base sm:text-lg mb-6 sm:mb-10 text-center">
           上传照片，AI 为你解读面相
         </p>
 
-        <div className="flex items-start justify-between w-full mb-12 px-2">
+        <div className="flex items-start justify-between w-full mb-8 sm:mb-12 px-2">
           {steps.map((s, i) => (
             <div key={i} className="flex flex-col items-center flex-1">
               <span className="text-3xl mb-2">{s.icon}</span>
@@ -34,7 +34,7 @@ export default function Landing({ onNavigate }) {
 
         <button
           onClick={() => onNavigate('capture')}
-          className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold text-lg px-12 py-4 rounded-full shadow-lg shadow-yellow-500/30 transition-transform hover:scale-105 animate-pulse"
+          className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold text-lg px-10 sm:px-12 py-4 rounded-full shadow-lg shadow-yellow-500/30 transition-transform hover:scale-105 animate-pulse"
         >
           开始拍照
         </button>

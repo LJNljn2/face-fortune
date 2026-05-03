@@ -56,7 +56,7 @@ export default function LoadingOverlay({ progress, error, onRetry }) {
       </p>
 
       {/* Progress bar */}
-      <div className="w-64 h-2 bg-gray-700 rounded-full overflow-hidden">
+      <div className="w-11/12 max-w-64 h-2 bg-gray-700 rounded-full overflow-hidden">
         <div
           className="h-full bg-yellow-400 rounded-full transition-all duration-500"
           style={{ width: `${pct}%` }}

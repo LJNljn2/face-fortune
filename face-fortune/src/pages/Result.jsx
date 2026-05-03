@@ -45,7 +45,7 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
         <p className="text-gray-300 mb-4">没有分析数据，请先拍照</p>
         <button
           onClick={() => onNavigate('capture')}
-          className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-lg"
+          className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-3 rounded-lg"
         >
           去拍照
         </button>
@@ -79,7 +79,7 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
                   {zodiac.label} · {zodiac.element}相
                 </h3>
                 {zodiacData.birthMonth && (
-                  <span className="text-gray-500 text-xs">出生月份: {zodiacData.birthMonth}月</span>
+                  <span className="text-gray-500 text-xs shrink-0">出生月份: {zodiacData.birthMonth}月</span>
                 )}
               </div>
               <p className="text-gray-200 text-sm leading-relaxed mb-2">{zodiac.fortune}</p>
@@ -100,10 +100,10 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
         <ShareButton targetRef={reportRef} />
 
         {/* Back button */}
-        <div className="flex justify-center pt-2 pb-4">
+        <div className="flex justify-center pt-2 pb-[max(1rem,env(safe-area-inset-bottom,0))]">
           <button
             onClick={() => onNavigate('landing')}
-            className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-lg"
+            className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-3 rounded-lg"
           >
             返回首页
           </button>

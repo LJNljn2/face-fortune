@@ -164,7 +164,7 @@ function ScanningFace() {
       ref={canvasRef}
       width={240}
       height={240}
-      className="w-60 h-60"
+      className="w-48 h-48 sm:w-60 sm:h-60"
     />
   );
 }
@@ -248,7 +248,7 @@ export default function Analyzing({ onNavigate, capturedImage, zodiacData }) {
       <p className="text-gray-400 text-sm transition-opacity duration-500" key={tipIndex}>
         {TIPS[tipIndex]}
       </p>
-      <div className="mt-8 w-48 h-1 bg-gray-700 rounded-full overflow-hidden">
+      <div className="mt-8 w-40 sm:w-48 h-1 bg-gray-700 rounded-full overflow-hidden">
         <div
           className="h-full bg-yellow-400 rounded-full"
           style={{

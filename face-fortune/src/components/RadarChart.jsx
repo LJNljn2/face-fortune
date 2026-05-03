@@ -25,8 +25,8 @@ export default function RadarChart({ scores }) {
   }));
 
   return (
-    <div className="w-full max-w-xs mx-auto">
-      <ResponsiveContainer width="100%" height={280}>
+    <div className="w-full max-w-[280px] sm:max-w-xs mx-auto">
+      <ResponsiveContainer width="100%" height={260}>
         <RechartsRadarChart data={data} cx="50%" cy="50%" outerRadius="70%">
           <PolarGrid stroke="#444" />
           <PolarAngleAxis

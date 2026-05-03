@@ -59,12 +59,12 @@ export default function ZodiacPicker({ onConfirm, onSkip }) {
 
       {/* Month selector */}
       <h4 className="text-sm font-semibold text-gray-300 mb-2">出生月份（可选）</h4>
-      <div className="grid grid-cols-4 gap-1.5 mb-6">
+      <div className="grid grid-cols-4 gap-2 mb-6">
         {MONTHS.map((m, i) => (
           <button
             key={i}
             onClick={() => setSelectedMonth(i + 1)}
-            className={`py-1.5 rounded text-xs font-medium transition-all ${
+            className={`py-2.5 rounded text-xs font-medium transition-all ${
               selectedMonth === i + 1
                 ? 'bg-yellow-400/20 text-yellow-300 border border-yellow-400'
                 : 'bg-gray-800/50 text-gray-400 border border-gray-700 hover:border-gray-500'

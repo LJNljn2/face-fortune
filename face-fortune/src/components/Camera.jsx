@@ -23,7 +23,7 @@ export default function Camera({ onStreamReady, onCapture, capturedImage, facing
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: currentFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: { facingMode: currentFacing, width: { ideal: 720 }, height: { ideal: 1280 } },
           audio: false,
         });
 
@@ -110,7 +110,7 @@ export default function Camera({ onStreamReady, onCapture, capturedImage, facing
         autoPlay
         playsInline
         muted
-        className="w-full rounded-lg bg-black"
+        className="w-full rounded-lg bg-black object-cover"
       />
       <canvas ref={canvasRef} className="hidden" />
 
@@ -122,7 +122,7 @@ export default function Camera({ onStreamReady, onCapture, capturedImage, facing
       {/* Camera toggle */}
       <button
         onClick={toggleFacing}
-        className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white rounded-full w-10 h-10 flex items-center justify-center"
+        className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white rounded-full w-11 h-11 flex items-center justify-center"
         title="切换摄像头"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -131,7 +131,7 @@ export default function Camera({ onStreamReady, onCapture, capturedImage, facing
       </button>
 
       {/* Capture button */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pb-[env(safe-area-inset-bottom,0)]">
         <button
           onClick={capture}
           className="w-16 h-16 rounded-full bg-white/90 hover:bg-white border-4 border-yellow-400 active:scale-90 transition-transform duration-150 shadow-lg flex items-center justify-center"
