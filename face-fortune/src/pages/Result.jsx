@@ -3,14 +3,37 @@ import PhotoAnnotator from '../components/PhotoAnnotator';
 import RadarChart from '../components/RadarChart';
 import FortuneReport from '../components/FortuneReport';
 import { calculateUpperFeatures, calculateLowerFeatures, selectFortune } from '../lib/fortuneEngine';
+import { getZodiacFortune } from '../data/zodiacFortune';
 
-export default function Result({ onNavigate, capturedImage, landmarks }) {
+const ZODIAC_EMOJI = {
+  rat: '🐀', ox: '🐂', tiger: '🐅', rabbit: '🐇',
+  dragon: '🐉', snake: '🐍', horse: '🐴', goat: '🐐',
+  monkey: '🐒', rooster: '🐓', dog: '🐕', pig: '🐖',
+};
+
+export default function Result({ onNavigate, capturedImage, landmarks, zodiacData }) {
+  const zodiac = useMemo(() => {
+    if (!zodiacData?.zodiac) return null;
+    return getZodiacFortune(zodiacData.zodiac);
+  }, [zodiacData]);
+
   const report = useMemo(() => {
     if (!landmarks?.length) return null;
     const upper = calculateUpperFeatures(landmarks);
     const lower = calculateLowerFeatures(landmarks);
-    return selectFortune({ ...upper, ...lower });
-  }, [landmarks]);
+    const faceReport = selectFortune({ ...upper, ...lower });
+
+    // Blend zodiac scores into face scores (70% face, 30% zodiac)
+    if (zodiac) {
+      const blended = { ...faceReport.scores };
+      for (const key of Object.keys(blended)) {
+        blended[key] = Math.round(faceReport.scores[key] * 0.7 + zodiac.scores[key] * 0.3);
+      }
+      return { ...faceReport, scores: blended };
+    }
+
+    return faceReport;
+  }, [landmarks, zodiac]);
 
   if (!capturedImage || !landmarks || !report) {
     return (
@@ -34,6 +57,23 @@ export default function Result({ onNavigate, capturedImage, landmarks }) {
 
         {/* Radar chart */}
         <RadarChart scores={report.scores} />
+
+        {/* Zodiac fortune section */}
+        {zodiac && (
+          <div className="bg-white/5 border border-yellow-500/20 rounded-lg p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">{ZODIAC_EMOJI[zodiacData.zodiac] || ''}</span>
+              <h3 className="text-yellow-400 font-bold text-base">
+                {zodiac.label} · {zodiac.element}相
+              </h3>
+              {zodiacData.birthMonth && (
+                <span className="text-gray-500 text-xs">出生月份: {zodiacData.birthMonth}月</span>
+              )}
+            </div>
+            <p className="text-gray-200 text-sm leading-relaxed mb-2">{zodiac.fortune}</p>
+            <p className="text-gray-400 text-xs italic">{zodiac.tip}</p>
+          </div>
+        )}
 
         {/* Fortune report */}
         <FortuneReport features={report.features} summary={report.summary} />

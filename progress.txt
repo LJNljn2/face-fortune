@@ -302,3 +302,37 @@
   - Canvas animation uses same requestAnimationFrame pattern as FaceGuide.jsx and ParticlesBg.jsx
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
 ---
+
+## 2026-05-03 - US-020
+- Added Framer Motion AnimatePresence for page transitions
+- Pages fade + slide (y: 20 → 0 on enter, y: 0 → -20 on exit) with 0.35s/0.25s durations
+- AnimatePresence uses mode="wait" so exit completes before enter starts
+- Single motion.div wrapper in App.jsx — no changes needed to individual page components
+- Files changed: face-fortune/src/App.jsx
+- **Learnings for future iterations:**
+  - AnimatePresence with state-based nav works by using `page` state as the key on motion.div
+  - Wrapping at App.jsx level avoids modifying each page component individually
+  - mode="wait" prevents overlapping page content during transitions
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+  - Pending full testing: camera permissions, multi-device compatibility, model loading, single/multiple face detection, fortune calculation, page animations, result display.
+  -Test focus: iOS/Android compatibility, face recognition in low light, fault tolerance for model loading under network exceptions, correctness of data flow.
+---
+
+## 2026-05-03 - US-021
+- Created ZodiacPicker.jsx component with 12 zodiac sign buttons and 12-month selector
+- Zodiac signs displayed in 4-column grid with emoji icons, selectable with gold highlight
+- Month selector shows 12 months as compact buttons in 4-column grid
+- Both selections optional; skip button proceeds without selection, confirm button enables when either is selected
+- Modified Capture.jsx: after photo capture, ZodiacPicker replaces the old "开始分析" button
+- Capture flow: photo → ZodiacPicker (skip/confirm) → analyzing with zodiacData
+- Updated Analyzing.jsx to accept and pass through zodiacData prop
+- Updated Result.jsx: accepts zodiacData, blends zodiac scores (70% face, 30% zodiac) into radar chart
+- Result page shows zodiac fortune card with emoji, element, fortune text, and tip when zodiac selected
+- Files changed: face-fortune/src/components/ZodiacPicker.jsx (new), face-fortune/src/pages/Capture.jsx, face-fortune/src/pages/Analyzing.jsx, face-fortune/src/pages/Result.jsx
+- **Learnings for future iterations:**
+  - ZodiacPicker is a self-contained selection component — no state management needed outside it
+  - Zodiac data flows: Capture → Analyzing → Result via route state (same pattern as capturedImage/landmarks)
+  - Score blending uses 70/30 weighting (face/zodiac) to keep face analysis dominant
+  - getZodiacFortune() from zodiacFortune.js already exists and returns { name, label, element, fortune, tip, scores }
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---

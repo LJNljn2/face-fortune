@@ -169,7 +169,7 @@ function ScanningFace() {
   );
 }
 
-export default function Analyzing({ onNavigate, capturedImage }) {
+export default function Analyzing({ onNavigate, capturedImage, zodiacData }) {
   const [tipIndex, setTipIndex] = useState(0);
   const [error, setError] = useState(null);
   const analyzingRef = useRef(false);
@@ -210,7 +210,7 @@ export default function Analyzing({ onNavigate, capturedImage }) {
           return;
         }
 
-        onNavigate('result', { capturedImage, landmarks: result.landmarks });
+        onNavigate('result', { capturedImage, landmarks: result.landmarks, zodiacData });
       } catch (err) {
         if (!cancelled) {
           setError('分析出错: ' + (err.message || '未知错误'));
@@ -220,7 +220,7 @@ export default function Analyzing({ onNavigate, capturedImage }) {
 
     analyze();
     return () => { cancelled = true; };
-  }, [capturedImage, onNavigate]);
+  }, [capturedImage, onNavigate, zodiacData]);
 
   if (error) {
     return (
