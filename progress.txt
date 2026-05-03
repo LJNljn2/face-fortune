@@ -191,3 +191,19 @@
   - US-013 will integrate LoadingOverlay into Capture page flow for model loading + face detection
   - Component is generic — can be reused for analysis loading too (US-019)
 ---
+
+## 2026-05-03 - US-013
+- Wired up complete capture flow in Capture.jsx: model loading → camera → capture → face detection → navigate to result
+- MediaPipe model loads on mount with LoadingOverlay showing progress
+- On "开始分析": creates Image element from captured data URL, calls detectFace()
+- Detection result navigates to Result page with { capturedImage, landmarks } via route state
+- Error handling: no face → '未检测到面部，请重新拍摄'; multiple faces → '检测到多张面孔，请确保只有一人在画面中'
+- Analyze button disabled during detection to prevent double-clicks
+- Files changed: face-fortune/src/pages/Capture.jsx
+- **Learnings for future iterations:**
+  - Capture now navigates directly to 'result' (skipping 'analyzing' page) — US-019 will add proper analyzing animation
+  - detectFace() needs a real DOM Image element, not just a data URL string
+  - analyzingRef used to prevent concurrent detection calls (stale closure guard)
+  - Result page receives { capturedImage, landmarks } as props — US-017 will wire these into the fortune engine
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
