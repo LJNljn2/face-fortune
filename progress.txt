@@ -98,3 +98,21 @@
   - browShape combines two signals: length ratio (60% weight) and arch angle (40% weight)
   - US-007 will add calculateLowerFeatures() to the same file, then US-008 adds selectFortune()
 ---
+
+## 2026-05-03 - US-007
+- Extended fortuneEngine.js with 5 lower face feature calculators
+- Implemented nose (财帛宫): nose wing width / face width + nose bridge height, combined 50/50
+- Implemented temple (夫妻宫): outer eye corner angle + temple distance ratio, combined 50/50
+- Implemented chin (福德宫): chin length / face length + chin roundness angle, combined 50/50
+- Implemented mouth shape: lip thickness ratio + mouth corner angle, combined 50/50
+- Implemented face shape classification: aspect ratio + cheekbone position → round/square/oval/long
+- Exported calculateLowerFeatures() matching the pattern of calculateUpperFeatures()
+- Added 11 new MediaPipe landmark constants (nose, temple, mouth)
+- Files changed: face-fortune/src/lib/fortuneEngine.js
+- **Learnings for future iterations:**
+  - Both upper and lower features use the same LM landmark constants object and valueToGradient helper
+  - faceShape includes a `shape` property (round/square/oval/long) in addition to value/gradient/raw
+  - Lower features all use 50/50 weighting between two sub-metrics (unlike upper's varying weights)
+  - Temple feature reuses leftEyeOuter/rightEyeOuter (no separate corner constants needed)
+  - US-008 (selectFortune) will combine both upper + lower feature results into a full report
+---
