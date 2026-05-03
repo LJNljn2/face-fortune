@@ -237,3 +237,20 @@
   - Component name shadows Recharts RadarChart import — aliased as RechartsRadarChart
   - US-017 (Result page) will wire RadarChart into the result layout alongside PhotoAnnotator and FortuneReport
 ---
+
+## 2026-05-03 - US-016
+- Created FortuneReport.jsx component for displaying detailed fortune analysis
+- Displays per-feature sections in consistent order (forehead → faceShape) with classical term, modern explanation, and gradient indicator
+- Gradient shown as colored badge: '上佳' (yellow), '中等' (blue), '平稳' (gray)
+- faceShape feature additionally shows shape classification (圆脸/方脸/鹅蛋脸/长脸)
+- Overall summary block at top with gold accent styling
+- Disclaimer and blessing text at bottom
+- Layout uses max-w-md with consistent card styling matching app theme
+- Files changed: face-fortune/src/components/FortuneReport.jsx
+- **Learnings for future iterations:**
+  - FortuneReport accepts `features` (from selectFortune report) and `summary` string as props
+  - FEATURE_ORDER array ensures consistent display order regardless of object key iteration
+  - Component filters out features without messages to avoid empty sections
+  - US-017 will wire FortuneReport into Result.jsx alongside PhotoAnnotator and RadarChart
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
