@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import PhotoAnnotator from '../components/PhotoAnnotator';
 import RadarChart from '../components/RadarChart';
 import FortuneReport from '../components/FortuneReport';
+import ShareButton from '../components/ShareButton';
 import { calculateUpperFeatures, calculateLowerFeatures, selectFortune } from '../lib/fortuneEngine';
 import { estimateAgeGroup } from '../lib/ageEstimator';
 import { getZodiacFortune } from '../data/zodiacFortune';
@@ -13,6 +14,7 @@ const ZODIAC_EMOJI = {
 };
 
 export default function Result({ onNavigate, capturedImage, landmarks, zodiacData }) {
+  const reportRef = useRef(null);
   const zodiac = useMemo(() => {
     if (!zodiacData?.zodiac) return null;
     return getZodiacFortune(zodiacData.zodiac);
@@ -54,38 +56,48 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
   return (
     <div className="min-h-screen bg-gray-900 py-6 px-4">
       <div className="max-w-md mx-auto space-y-6">
-        {/* Annotated photo */}
-        <PhotoAnnotator imageSrc={capturedImage} landmarks={landmarks} />
+        <div ref={reportRef} className="space-y-6 bg-gray-900 p-1">
+          {/* Annotated photo */}
+          <PhotoAnnotator imageSrc={capturedImage} landmarks={landmarks} />
 
-        {/* Radar chart */}
-        <RadarChart scores={report.scores} />
+          {/* Radar chart */}
+          <RadarChart scores={report.scores} />
 
-        {/* Subtle life-stage hint */}
-        {report.stageText && (
-          <p className="text-center text-yellow-400/40 text-xs italic">
-            {report.stageText}
-          </p>
-        )}
+          {/* Subtle life-stage hint */}
+          {report.stageText && (
+            <p className="text-center text-yellow-400/40 text-xs italic">
+              {report.stageText}
+            </p>
+          )}
 
-        {/* Zodiac fortune section */}
-        {zodiac && (
-          <div className="bg-white/5 border border-yellow-500/20 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl">{ZODIAC_EMOJI[zodiacData.zodiac] || ''}</span>
-              <h3 className="text-yellow-400 font-bold text-base">
-                {zodiac.label} · {zodiac.element}相
-              </h3>
-              {zodiacData.birthMonth && (
-                <span className="text-gray-500 text-xs">出生月份: {zodiacData.birthMonth}月</span>
-              )}
+          {/* Zodiac fortune section */}
+          {zodiac && (
+            <div className="bg-white/5 border border-yellow-500/20 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xl">{ZODIAC_EMOJI[zodiacData.zodiac] || ''}</span>
+                <h3 className="text-yellow-400 font-bold text-base">
+                  {zodiac.label} · {zodiac.element}相
+                </h3>
+                {zodiacData.birthMonth && (
+                  <span className="text-gray-500 text-xs">出生月份: {zodiacData.birthMonth}月</span>
+                )}
+              </div>
+              <p className="text-gray-200 text-sm leading-relaxed mb-2">{zodiac.fortune}</p>
+              <p className="text-gray-400 text-xs italic">{zodiac.tip}</p>
             </div>
-            <p className="text-gray-200 text-sm leading-relaxed mb-2">{zodiac.fortune}</p>
-            <p className="text-gray-400 text-xs italic">{zodiac.tip}</p>
-          </div>
-        )}
+          )}
 
-        {/* Fortune report */}
-        <FortuneReport features={report.features} summary={report.summary} />
+          {/* Fortune report */}
+          <FortuneReport features={report.features} summary={report.summary} />
+
+          {/* App watermark for exported image */}
+          <p className="text-center text-yellow-500/30 text-[10px] pt-2">
+            ✦ AI 面相大师 ✦
+          </p>
+        </div>
+
+        {/* Share / export button */}
+        <ShareButton targetRef={reportRef} />
 
         {/* Back button */}
         <div className="flex justify-center pt-2 pb-4">

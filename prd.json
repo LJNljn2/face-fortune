@@ -410,8 +410,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 24,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "html2canvas captures the reportRef div at 2x scale. ShareButton uses Web Share API on mobile with download fallback. Watermark included in export area."
     },
     {
       "id": "US-025",
