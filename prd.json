@@ -426,8 +426,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 25,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Already implemented as part of US-024. shareOrDownload() detects Web Share API via navigator.canShare, shares PNG as file on supported devices, falls back to download otherwise. Button label is dynamic: '分享报告' on share-capable devices, '保存报告' on desktop."
     },
     {
       "id": "US-026",
