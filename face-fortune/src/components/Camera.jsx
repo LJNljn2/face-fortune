@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 
-export default function Camera({ onStreamReady, facingMode = 'user' }) {
+export default function Camera({ onStreamReady, onCapture, capturedImage, facingMode = 'user' }) {
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
   const streamRef = useRef(null);
   const [error, setError] = useState(null);
   const [currentFacing, setCurrentFacing] = useState(facingMode);
+  const [flash, setFlash] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -12,10 +14,12 @@ export default function Camera({ onStreamReady, facingMode = 'user' }) {
     async function startCamera() {
       setError(null);
 
-      // Stop any existing stream
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(t => t.stop());
       }
+
+      // If we have a captured image, don't start the camera
+      if (capturedImage) return;
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -54,7 +58,24 @@ export default function Camera({ onStreamReady, facingMode = 'user' }) {
         streamRef.current = null;
       }
     };
-  }, [currentFacing, onStreamReady]);
+  }, [currentFacing, onStreamReady, capturedImage]);
+
+  const capture = useCallback(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+    setFlash(true);
+    setTimeout(() => setFlash(false), 300);
+
+    onCapture?.(dataUrl);
+  }, [onCapture]);
 
   const toggleFacing = () => {
     setCurrentFacing(prev => (prev === 'user' ? 'environment' : 'user'));
@@ -74,6 +95,14 @@ export default function Camera({ onStreamReady, facingMode = 'user' }) {
     );
   }
 
+  if (capturedImage) {
+    return (
+      <div className="relative w-full max-w-md mx-auto">
+        <img src={capturedImage} alt="拍摄照片" className="w-full rounded-lg" />
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full max-w-md mx-auto">
       <video
@@ -83,6 +112,14 @@ export default function Camera({ onStreamReady, facingMode = 'user' }) {
         muted
         className="w-full rounded-lg bg-black"
       />
+      <canvas ref={canvasRef} className="hidden" />
+
+      {/* Flash effect */}
+      {flash && (
+        <div className="absolute inset-0 bg-white rounded-lg animate-pulse" style={{ animationDuration: '300ms' }} />
+      )}
+
+      {/* Camera toggle */}
       <button
         onClick={toggleFacing}
         className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white rounded-full w-10 h-10 flex items-center justify-center"
@@ -92,6 +129,17 @@ export default function Camera({ onStreamReady, facingMode = 'user' }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
       </button>
+
+      {/* Capture button */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+        <button
+          onClick={capture}
+          className="w-16 h-16 rounded-full bg-white/90 hover:bg-white border-4 border-yellow-400 active:scale-90 transition-transform duration-150 shadow-lg flex items-center justify-center"
+          title="拍照"
+        >
+          <div className="w-12 h-12 rounded-full bg-yellow-400" />
+        </button>
+      </div>
     </div>
   );
 }

@@ -13,7 +13,13 @@ const pages = {
 
 export default function App() {
   const [page, setPage] = useState('landing');
+  const [routeState, setRouteState] = useState({});
+
+  const navigate = (target, state = {}) => {
+    setRouteState(state);
+    setPage(target);
+  };
 
   const Page = pages[page] || Landing;
-  return <Page onNavigate={setPage} />;
+  return <Page onNavigate={navigate} {...routeState} />;
 }
