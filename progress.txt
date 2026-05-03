@@ -164,3 +164,30 @@
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
 ---
 
+## 2026-05-03 - US-011
+- Implemented photo capture from video stream using canvas
+- After capture: video pauses, shows captured image preview
+- Retake button resumes video stream
+- Analyze button triggers navigation to analyzing page
+- Capture button has click animation feedback
+- Files changed: face-fortune/src/components/Camera.jsx, face-fortune/src/pages/Capture.jsx
+- **Learnings for future iterations:**
+  - Capture logic lives in Camera.jsx (videoRef + canvas toDataURL)
+  - Captured image passed to Analyzing page via route state
+  - US-013 will wire up MediaPipe detectFace on the captured image
+---
+
+## 2026-05-03 - US-012
+- Created LoadingOverlay.jsx component with full-screen overlay
+- Displays centered spinner with animated rotation and percentage progress
+- Shows rotating tip text (model-loading specific messages, 2s interval)
+- Progress bar fills based on `progress` prop (0–1)
+- Error state shows error message with retry button
+- Semi-transparent backdrop (bg-black/80) with blur effect
+- Files changed: face-fortune/src/components/LoadingOverlay.jsx
+- **Learnings for future iterations:**
+  - LoadingOverlay accepts 3 props: progress (0–1), error (string), onRetry (function)
+  - When error is set, spinner/progress are replaced with error UI
+  - US-013 will integrate LoadingOverlay into Capture page flow for model loading + face detection
+  - Component is generic — can be reused for analysis loading too (US-019)
+---
