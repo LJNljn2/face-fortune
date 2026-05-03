@@ -9,6 +9,8 @@
 - Vite dev server on port 5173
 - Quality checks: `npm run build` + `npm run lint` (no TypeScript, ESLint is the typecheck)
 - Always cd to repo root for git operations (`/home/newuser/my-project`), then add `face-fortune/`
+- MediaPipe uses tasks-vision FaceLandmarker (not legacy FaceMesh). Model loads from CDN.
+- detectFace() returns `{ success, landmarks, error }` — landmarks are plain `{x,y,z}` arrays (one per face)
 
 ## Status: In Progress
 
@@ -49,4 +51,30 @@
   - sensitiveWords filtering should be applied in US-008's selectFortune function
   - Feature keys are: forehead, browGap, browShape, eyeArea, nose, temple, chin, mouthShape, faceShape
   - zodiacFortune scores can be blended with face feature scores in the final report
+---
+
+## 2026-05-03 - US-004
+- Created face geometry calculation utilities
+- Implemented 4 functions: distance, ratio, angle, normalize
+- All functions accept { x, y } landmark coordinate objects
+- angle() returns degrees, normalize() clamps to [0, 1]
+- Files changed: face-fortune/src/lib/faceGeometry.js
+- **Learnings for future iterations:**
+  - faceGeometry.js is imported by fortuneEngine.js (US-006/007) for feature calculations
+  - MediaPipe landmarks use normalized 0–1 coordinates, so min/max for normalize() will need empirically tuned ranges per feature
+---
+
+## 2026-05-03 - US-005
+- Created MediaPipe FaceLandmarker wrapper (src/lib/mediapipe.js)
+- Implemented initFaceMesh() — loads WASM + model from CDN, with optional progress callback
+- Implemented detectFace(imageElement) — returns { success, landmarks, error } structure
+- Handles error cases: no face found, multiple faces, detection exceptions
+- Added disposeFaceMesh() for cleanup
+- Uses tasks-vision FaceLandmarker API (not legacy FaceMesh)
+- Files changed: face-fortune/src/lib/mediapipe.js
+- **Learnings for future iterations:**
+  - FaceLandmarker is the modern replacement for legacy FaceMesh — use this API
+  - Model loads from CDN by default; can switch to local if needed
+  - detectFace returns landmarks as plain {x,y,z} objects compatible with faceGeometry.js helpers
+  - numFaces set to 2 for multi-face detection; single-face expected for fortune analysis
 ---
