@@ -378,8 +378,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 22,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Already implemented as part of US-021. ZodiacPicker shows after capture, skip confirms flow, zodiacData flows through Capture→Analyzing→Result."
     },
     {
       "id": "US-023",
