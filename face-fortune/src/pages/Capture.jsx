@@ -1,11 +1,13 @@
+import Camera from '../components/Camera';
+
 export default function Capture({ onNavigate }) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6">
       <h2 className="text-2xl font-bold mb-4 text-yellow-400">拍照页面</h2>
-      <p className="text-gray-300 mb-4">Camera placeholder</p>
+      <Camera />
       <button
         onClick={() => onNavigate('analyzing')}
-        className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-lg"
+        className="mt-4 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-lg"
       >
         开始分析
       </button>
