@@ -28,6 +28,22 @@ const LM = {
   rightEyeOuter: 263,
   rightEyeTop: 386,
   rightEyeBottom: 374,
+  // Nose
+  noseTip: 1,
+  noseBridge: 6,
+  noseBottom: 2,
+  leftNoseWing: 98,
+  rightNoseWing: 327,
+  // Temples
+  leftTemple: 54,
+  rightTemple: 284,
+  // Mouth
+  upperLipTop: 13,
+  upperLipCenter: 12,
+  lowerLipCenter: 15,
+  lowerLipBottom: 14,
+  leftMouthCorner: 61,
+  rightMouthCorner: 291,
 };
 
 // ── Gradient mapping ──────────────────────────────────────────────────
@@ -123,6 +139,145 @@ function calcEyeArea(landmarks) {
   return { value, gradient: valueToGradient(value), raw: ear };
 }
 
+// ── Lower-face feature calculators ───────────────────────────────────
+
+/**
+ * Nose (财帛宫): nose wing width / face width + nose bridge height.
+ * Wider nose wings and higher bridge → higher gradient.
+ */
+function calcNose(landmarks) {
+  const noseWidth = distance(landmarks[LM.leftNoseWing], landmarks[LM.rightNoseWing]);
+  const faceWidth = distance(landmarks[LM.leftCheek], landmarks[LM.rightCheek]);
+  if (faceWidth === 0) return { value: 0.5, gradient: 'medium', raw: 0 };
+
+  const widthRatio = noseWidth / faceWidth;
+
+  // Nose bridge height: nose bridge y vs nose tip y (y increases downward)
+  const noseH = distance(landmarks[LM.noseBridge], landmarks[LM.noseTip]);
+  const faceH = distance(landmarks[LM.foreheadTop], landmarks[LM.chin]);
+  const bridgeRatio = faceH === 0 ? 0 : noseH / faceH;
+
+  // Combine 50/50
+  const widthNorm = normalize(widthRatio, 0.2, 0.4);
+  const bridgeNorm = normalize(bridgeRatio, 0.1, 0.25);
+  const value = widthNorm * 0.5 + bridgeNorm * 0.5;
+  return { value, gradient: valueToGradient(value), raw: widthRatio };
+}
+
+/**
+ * Eye corner / temple (夫妻宫): outer eye corner angle + temple distance.
+ * Upward-angled eye corners and wider temples → higher gradient.
+ */
+function calcTemple(landmarks) {
+  // Outer eye corner angle relative to horizontal
+  const leftOuter = landmarks[LM.leftEyeOuter];
+  const leftInner = landmarks[LM.leftEyeInner];
+  const rightOuter = landmarks[LM.rightEyeOuter];
+  const rightInner = landmarks[LM.rightEyeInner];
+
+  // Angle at outer corner between inner corner and a horizontal reference
+  const leftRef = { x: leftOuter.x - 0.1, y: leftOuter.y };
+  const rightRef = { x: rightOuter.x + 0.1, y: rightOuter.y };
+  const leftAngle = angle(leftOuter, leftInner, leftRef);
+  const rightAngle = angle(rightOuter, rightInner, rightRef);
+  const avgAngle = (leftAngle + rightAngle) / 2;
+
+  // Temple distance relative to face width
+  const templeDist = distance(landmarks[LM.leftTemple], landmarks[LM.rightTemple]);
+  const faceWidth = distance(landmarks[LM.leftCheek], landmarks[LM.rightCheek]);
+  if (faceWidth === 0) return { value: 0.5, gradient: 'medium', raw: 0 };
+
+  const templeRatio = templeDist / faceWidth;
+
+  const angleNorm = normalize(avgAngle, 160, 180);
+  const templeNorm = normalize(templeRatio, 0.85, 1.15);
+  const value = angleNorm * 0.5 + templeNorm * 0.5;
+  return { value, gradient: valueToGradient(value), raw: avgAngle };
+}
+
+/**
+ * Chin (福德宫): chin length / face length + chin roundness.
+ * Longer and rounder chin → higher gradient.
+ */
+function calcChin(landmarks) {
+  // Chin length: nose bottom to chin
+  const chinH = distance(landmarks[LM.noseBottom], landmarks[LM.chin]);
+  const faceH = distance(landmarks[LM.foreheadTop], landmarks[LM.chin]);
+  if (faceH === 0) return { value: 0.5, gradient: 'medium', raw: 0 };
+
+  const chinRatio = chinH / faceH;
+
+  // Chin roundness: angle at chin between left cheek and right cheek
+  // Wider angle → rounder chin
+  const roundness = angle(landmarks[LM.chin], landmarks[LM.leftCheek], landmarks[LM.rightCheek]);
+
+  const ratioNorm = normalize(chinRatio, 0.25, 0.45);
+  const roundNorm = normalize(roundness, 100, 160);
+  const value = ratioNorm * 0.5 + roundNorm * 0.5;
+  return { value, gradient: valueToGradient(value), raw: chinRatio };
+}
+
+/**
+ * Mouth shape: lip thickness ratio + mouth corner angle.
+ * Thicker lips and upturned corners → higher gradient.
+ */
+function calcMouth(landmarks) {
+  // Lip thickness: (upper lip top to lower lip bottom) / mouth width
+  const lipH = distance(landmarks[LM.upperLipTop], landmarks[LM.lowerLipBottom]);
+  const mouthW = distance(landmarks[LM.leftMouthCorner], landmarks[LM.rightMouthCorner]);
+  if (mouthW === 0) return { value: 0.5, gradient: 'medium', raw: 0 };
+
+  const thicknessRatio = lipH / mouthW;
+
+  // Mouth corner angle: angle at left mouth corner between upper lip and horizontal
+  // Upward angle → smile → higher gradient
+  const upperLip = landmarks[LM.upperLipCenter];
+  const leftCorner = landmarks[LM.leftMouthCorner];
+  const rightCorner = landmarks[LM.rightMouthCorner];
+  const leftRef = { x: leftCorner.x - 0.1, y: leftCorner.y };
+  const rightRef = { x: rightCorner.x + 0.1, y: rightCorner.y };
+  const leftCornerAngle = angle(leftCorner, upperLip, leftRef);
+  const rightCornerAngle = angle(rightCorner, upperLip, rightRef);
+  const avgCornerAngle = (leftCornerAngle + rightCornerAngle) / 2;
+
+  const thickNorm = normalize(thicknessRatio, 0.2, 0.5);
+  const cornerNorm = normalize(avgCornerAngle, 150, 180);
+  const value = thickNorm * 0.5 + cornerNorm * 0.5;
+  return { value, gradient: valueToGradient(value), raw: thicknessRatio };
+}
+
+/**
+ * Face shape classification: face length/width ratio → round/square/oval/long.
+ * Returns value and shape classification string.
+ */
+function calcFaceShape(landmarks) {
+  const faceH = distance(landmarks[LM.foreheadTop], landmarks[LM.chin]);
+  const faceW = distance(landmarks[LM.leftCheek], landmarks[LM.rightCheek]);
+  if (faceW === 0) return { value: 0.5, gradient: 'medium', raw: 0, shape: 'oval' };
+
+  const aspectRatio = faceH / faceW;
+
+  // Cheekbone position relative to face height
+  const leftCheek = landmarks[LM.leftCheek];
+  const foreheadTop = landmarks[LM.foreheadTop];
+  const cheekRelativeY = faceH === 0 ? 0.5 : (leftCheek.y - foreheadTop.y) / faceH;
+
+  // Classify shape based on aspect ratio and cheekbone position
+  let shape;
+  if (aspectRatio < 1.2) {
+    shape = cheekRelativeY > 0.5 ? 'round' : 'square';
+  } else if (aspectRatio > 1.5) {
+    shape = 'long';
+  } else {
+    shape = 'oval';
+  }
+
+  // Map shape to fortune value: oval > round > square > long
+  const shapeValues = { oval: 0.75, round: 0.6, square: 0.45, long: 0.35 };
+  const value = shapeValues[shape] || 0.5;
+  return { value, gradient: valueToGradient(value), raw: aspectRatio, shape };
+}
+
 // ── Public API ────────────────────────────────────────────────────────
 
 /**
@@ -137,5 +292,21 @@ export function calculateUpperFeatures(landmarks) {
     browGap: calcBrowGap(landmarks),
     browShape: calcBrowShape(landmarks),
     eyeArea: calcEyeArea(landmarks),
+  };
+}
+
+/**
+ * Calculate all lower-face fortune features from landmarks.
+ *
+ * @param {Array<{x:number,y:number,z:number}>} landmarks — 478 MediaPipe landmarks
+ * @returns {Object} feature results keyed by feature name
+ */
+export function calculateLowerFeatures(landmarks) {
+  return {
+    nose: calcNose(landmarks),
+    temple: calcTemple(landmarks),
+    chin: calcChin(landmarks),
+    mouthShape: calcMouth(landmarks),
+    faceShape: calcFaceShape(landmarks),
   };
 }
