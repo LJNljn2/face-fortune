@@ -327,7 +327,7 @@ const DIMENSIONS = ['wealth', 'career', 'love', 'health', 'relationships'];
  *     scores: { wealth, career, love, health, relationships },
  *     summary: string }
  */
-export function selectFortune(features) {
+export function selectFortune(features, ageGroup) {
   const featureKeys = getFeatureKeys();
   const report = {};
   const scoreAccum = {};
@@ -371,10 +371,19 @@ export function selectFortune(features) {
     scores[d] = scoreAccum[d].count > 0 ? Math.round(scoreAccum[d].total / scoreAccum[d].count) : 50;
   });
 
+  // Age-based score emphasis
+  if (ageGroup === 'young') {
+    scores.wealth = Math.min(100, scores.wealth + 3);
+    scores.career = Math.min(100, scores.career + 3);
+  } else if (ageGroup === 'senior') {
+    scores.health = Math.min(100, scores.health + 3);
+    scores.relationships = Math.min(100, scores.relationships + 3);
+  }
+
   // Build summary from top features
   const summary = buildSummary(report);
 
-  return { features: report, scores, summary };
+  return { features: report, scores, summary, ageGroup };
 }
 
 /**

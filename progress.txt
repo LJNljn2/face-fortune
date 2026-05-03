@@ -13,6 +13,8 @@
 - detectFace() returns `{ success, landmarks, error }` — landmarks are plain `{x,y,z}` arrays (one per face)
 - fortuneEngine.js exports `calculateUpperFeatures(landmarks)` → `{ forehead, browGap, browShape, eyeArea }` each with `{ value, gradient, raw }`
 - Value is normalized 0–1, gradient is 'high'/'medium'/'low' (>=0.6 / >=0.33 / <0.33)
+- `selectFortune(features, ageGroup)` — ageGroup is optional ('young'|'middle'|'senior'), adjusts dimension scores subtly
+- ageEstimator.js exports `estimateAgeGroup(landmarks)` → `{ group, stageText }`
 
 ## Status: In Progress
 
@@ -335,4 +337,21 @@
   - Score blending uses 70/30 weighting (face/zodiac) to keep face analysis dominant
   - getZodiacFortune() from zodiacFortune.js already exists and returns { name, label, element, fortune, tip, scores }
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
+
+## 2026-05-03 - US-023
+- Created age estimation module using face geometry heuristics
+- ageEstimator.js uses forehead-to-face ratio, face aspect ratio, and eye openness as weak age signals
+- Estimates age group as young/middle/senior with fallback to 'middle' on error
+- Integrated into fortuneEngine.js: selectFortune now accepts optional ageGroup parameter
+- Score emphasis: young → +3 wealth/career, senior → +3 health/relationships, middle → no adjustment
+- Result.jsx displays subtle life-stage text (small, 40% opacity italic) below radar chart
+- Estimation failure silently falls back to generic messages — no error shown to user
+- Age result not prominently displayed to avoid offense
+- Files changed: face-fortune/src/lib/ageEstimator.js (new), face-fortune/src/lib/fortuneEngine.js, face-fortune/src/pages/Result.jsx
+- **Learnings for future iterations:**
+  - ageEstimator.js is independent of fortuneEngine — can be swapped for a more sophisticated estimator later
+  - selectFortune's ageGroup param is optional (undefined = no score adjustment) — backward compatible
+  - The heuristic is intentionally weak (geometric ratios only, no texture/wrinkle data) — entertainment quality
+  - Stage text is displayed at 40% opacity to be subtle — avoids offense from age misestimation
 ---

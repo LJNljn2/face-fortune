@@ -393,8 +393,8 @@
         "Typecheck passes"
       ],
       "priority": 23,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Age estimation uses forehead ratio, face aspect ratio, and eye openness heuristics. Score emphasis: young→wealth/career, senior→health/relationships. Subtle stage text shown below radar chart."
     },
     {
       "id": "US-024",

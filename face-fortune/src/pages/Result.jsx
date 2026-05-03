@@ -3,6 +3,7 @@ import PhotoAnnotator from '../components/PhotoAnnotator';
 import RadarChart from '../components/RadarChart';
 import FortuneReport from '../components/FortuneReport';
 import { calculateUpperFeatures, calculateLowerFeatures, selectFortune } from '../lib/fortuneEngine';
+import { estimateAgeGroup } from '../lib/ageEstimator';
 import { getZodiacFortune } from '../data/zodiacFortune';
 
 const ZODIAC_EMOJI = {
@@ -21,7 +22,8 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
     if (!landmarks?.length) return null;
     const upper = calculateUpperFeatures(landmarks);
     const lower = calculateLowerFeatures(landmarks);
-    const faceReport = selectFortune({ ...upper, ...lower });
+    const { group: ageGroup, stageText } = estimateAgeGroup(landmarks);
+    const faceReport = selectFortune({ ...upper, ...lower }, ageGroup);
 
     // Blend zodiac scores into face scores (70% face, 30% zodiac)
     if (zodiac) {
@@ -29,10 +31,10 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
       for (const key of Object.keys(blended)) {
         blended[key] = Math.round(faceReport.scores[key] * 0.7 + zodiac.scores[key] * 0.3);
       }
-      return { ...faceReport, scores: blended };
+      return { ...faceReport, scores: blended, stageText };
     }
 
-    return faceReport;
+    return { ...faceReport, stageText };
   }, [landmarks, zodiac]);
 
   if (!capturedImage || !landmarks || !report) {
@@ -57,6 +59,13 @@ export default function Result({ onNavigate, capturedImage, landmarks, zodiacDat
 
         {/* Radar chart */}
         <RadarChart scores={report.scores} />
+
+        {/* Subtle life-stage hint */}
+        {report.stageText && (
+          <p className="text-center text-yellow-400/40 text-xs italic">
+            {report.stageText}
+          </p>
+        )}
 
         {/* Zodiac fortune section */}
         {zodiac && (
