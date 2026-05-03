@@ -223,3 +223,17 @@
   - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
   - US-017 (Result page) will wire PhotoAnnotator into the result layout
 ---
+
+## 2026-05-03 - US-015
+- Created RadarChart.jsx component using Recharts RadarChart
+- Displays 5 axes: 财运, 事业, 感情, 健康, 人际 with scores from fortune engine
+- Gold (#e6c200) fill + stroke matches app theme, dark grid (#444) on dark background
+- Accepts `scores` object prop with keys: wealth, career, love, health, relationships
+- Compact score labels shown below chart for numeric reference
+- Responsive via ResponsiveContainer, max-w-xs for mobile readability
+- Files changed: face-fortune/src/components/RadarChart.jsx
+- **Learnings for future iterations:**
+  - Recharts RadarChart requires explicit fullMark: 100 in data for correct scale
+  - Component name shadows Recharts RadarChart import — aliased as RechartsRadarChart
+  - US-017 (Result page) will wire RadarChart into the result layout alongside PhotoAnnotator and FortuneReport
+---
