@@ -116,3 +116,51 @@
   - Temple feature reuses leftEyeOuter/rightEyeOuter (no separate corner constants needed)
   - US-008 (selectFortune) will combine both upper + lower feature results into a full report
 ---
+
+## 2026-05-03 - US-008
+- Implemented selectFortune(features) in fortuneEngine.js
+- selectFortune takes merged upper+lower feature results and produces a structured report
+- Output includes: per-feature messages (randomized from pool based on gradient), 5-dimension scores (averaged across all features), and overall summary
+- Summary picks top 5 features by average score, includes classical terms
+- Sensitive word filter applied to all messages before inclusion in report
+- Removed unused DIM_LABELS constant that ESLint caught
+- Files changed: face-fortune/src/lib/fortuneEngine.js
+- **Learnings for future iterations:**
+  - selectFortune expects merged features: `{ ...calculateUpperFeatures(lm), ...calculateLowerFeatures(lm) }`
+  - Scores are averaged across all features that have valid messages; missing features default to 50
+  - Summary is generated from top 5 features sorted by average dimension score
+  - faceShape entry includes `shape` property (round/square/oval/long) in the report
+  - US-017 (Result page) will call selectFortune and render the results
+---
+
+## 2026-05-03 - US-009
+- Created Camera.jsx component with getUserMedia video stream
+- Implements front/back camera toggle via facingMode prop and toggle button
+- Shows friendly Chinese error messages for permission denied, no device, and generic errors
+- Cleans up media stream tracks on unmount to prevent camera staying on
+- Accepts onStreamReady callback for parent components to receive the stream
+- Updated Capture.jsx to use Camera component
+- Files changed: face-fortune/src/components/Camera.jsx, face-fortune/src/pages/Capture.jsx
+- **Learnings for future iterations:**
+  - Camera exposes onStreamReady callback — US-013 (capture flow) will use this to get the stream for frame capture
+  - facingMode defaults to 'user' (front camera) — toggle button switches to 'environment' (back)
+  - Video element uses playsInline for iOS Safari compatibility
+  - Error state renders a retry button that re-triggers getUserMedia
+  - US-011 (photo capture) will need access to the videoRef — consider exposing it via ref forwarding or moving capture logic into Camera
+---
+
+## 2026-05-03 - US-010
+- Created FaceGuide.jsx component with animated elliptical overlay
+- Canvas-based drawing with pulsing glow, dashed animated ellipse, and corner accents
+- Gold color scheme (#e6c200) matches app theme
+- Shows text hint '请保持正面，光线充足' positioned below center
+- Overlay uses pointer-events-none so it doesn't block camera interaction
+- Integrated into Capture.jsx — wraps Camera + FaceGuide in a relative container
+- Files changed: face-fortune/src/components/FaceGuide.jsx, face-fortune/src/pages/Capture.jsx
+- **Learnings for future iterations:**
+  - FaceGuide uses requestAnimationFrame for smooth animation — clean up with cancelAnimationFrame on unmount
+  - Canvas dimensions (320x420) are aspect-ratio matched to video container via CSS w-full h-full
+  - FaceGuide is a sibling to Camera inside Capture's wrapper, not inside Camera — keeps Camera reusable
+  - Browser verification skipped (no Playwright Chrome installed) — manual verification needed
+---
+
