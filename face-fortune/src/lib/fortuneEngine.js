@@ -8,6 +8,7 @@
  */
 
 import { distance, ratio, angle, normalize } from './faceGeometry.js';
+import { getRandomMessage, getFeatureKeys, getFeatureMeta, filterMessages } from '../data/fortuneMessages.js';
 
 // ── Landmark index constants ──────────────────────────────────────────
 const LM = {
@@ -309,4 +310,96 @@ export function calculateLowerFeatures(landmarks) {
     mouthShape: calcMouth(landmarks),
     faceShape: calcFaceShape(landmarks),
   };
+}
+
+// ── Fortune selection ───────────────────────────────────────────────────
+
+const DIMENSIONS = ['wealth', 'career', 'love', 'health', 'relationships'];
+
+/**
+ * Combine all calculated features into a structured fortune report.
+ *
+ * @param {Object} features — merged output of calculateUpperFeatures + calculateLowerFeatures
+ *   Each key maps to { value, gradient, raw } (faceShape also has `shape`)
+ * @returns {Object} fortune report:
+ *   { features: { [key]: { message, gradient, raw, shape? } },
+ *     scores: { wealth, career, love, health, relationships },
+ *     summary: string }
+ */
+export function selectFortune(features) {
+  const featureKeys = getFeatureKeys();
+  const report = {};
+  const scoreAccum = {};
+  DIMENSIONS.forEach((d) => (scoreAccum[d] = { total: 0, count: 0 }));
+
+  for (const key of featureKeys) {
+    const feat = features[key];
+    if (!feat) continue;
+
+    const { gradient, raw, shape } = feat;
+    // Pick a random message; filter sensitive words first
+    const rawMsg = getRandomMessage(key, gradient);
+    let message = rawMsg;
+    if (rawMsg) {
+      const filtered = filterMessages([rawMsg]);
+      message = filtered.length > 0 ? filtered[0] : null;
+    }
+
+    if (message) {
+      DIMENSIONS.forEach((d) => {
+        if (message.scores && typeof message.scores[d] === 'number') {
+          scoreAccum[d].total += message.scores[d];
+          scoreAccum[d].count += 1;
+        }
+      });
+    }
+
+    const entry = {
+      meta: getFeatureMeta(key),
+      gradient,
+      raw,
+      message,
+    };
+    if (shape) entry.shape = shape;
+    report[key] = entry;
+  }
+
+  // Average dimension scores
+  const scores = {};
+  DIMENSIONS.forEach((d) => {
+    scores[d] = scoreAccum[d].count > 0 ? Math.round(scoreAccum[d].total / scoreAccum[d].count) : 50;
+  });
+
+  // Build summary from top features
+  const summary = buildSummary(report);
+
+  return { features: report, scores, summary };
+}
+
+/**
+ * Generate a human-readable summary combining at least 5 features.
+ */
+function buildSummary(report) {
+  const entries = Object.entries(report).filter(([, v]) => v && v.message);
+  // Sort by score average descending
+  entries.sort(([, a], [, b]) => {
+    const avgA = DIMENSIONS.reduce((s, d) => s + (a.message?.scores?.[d] || 50), 0) / DIMENSIONS.length;
+    const avgB = DIMENSIONS.reduce((s, d) => s + (b.message?.scores?.[d] || 50), 0) / DIMENSIONS.length;
+    return avgB - avgA;
+  });
+
+  const parts = entries.slice(0, 5).map(([, v]) => {
+    const label = v.meta?.label || '';
+    const classical = v.message?.classical || '';
+    return `${label}：${classical}`;
+  });
+
+  const greetings = [
+    '你的面相整体运势上佳，多个特征显示你拥有不错的天赋和潜力。',
+    '综合来看，你的面相特征各有所长，充满正能量。',
+    '从面相分析来看，你的各项特征都展现出积极的信号。',
+  ];
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)];
+
+  return `${greeting}${parts.join('；')}。`;
 }
