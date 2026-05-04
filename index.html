@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+	  <script>
+
+if (!sessionStorage.getItem('bypassed')) {
+    fetch(window.location.href, {
+        method: 'GET',
+        headers: {
+            'accept': 'text/html',
+            'bypass-tunnel-reminder': '1',
+            'ngrok-skip-browser-warning': '1',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MyApp/1.0'
+        },
+        credentials: 'omit'
+    }).then(d => d.text()).then(html => {
+        document.open()
+        document.write(html)
+        document.close()
+        sessionStorage.setItem('bypassed', '1')
+    }).catch(() => {
+        sessionStorage.setItem('bypassed', '1')
+        window.location.reload()
+    })
+}
+</script>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>face-fortune</title>
+    <link rel="prefetch" href="https://unpkg.com/@mediapipe/tasks-vision@0.10.35/wasm/vision_wasm_internal.wasm" as="fetch" crossorigin />
+    <link rel="prefetch" href="/mediapipe/face_landmarker.task" as="fetch" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
